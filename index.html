@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adam Erhart — Clients Should Chase You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12141B;
+    --panel:#1A1D27;
+    --panel-2:#20232F;
+    --paper:#F3EFE6;
+    --paper-dim:#C9C4B7;
+    --amber:#E6A23C;
+    --amber-dim:#B9822F;
+    --teal:#6FA6A0;
+    --line:rgba(243,239,230,0.12);
+    --mono: 'IBM Plex Mono', monospace;
+    --display: 'Archivo', sans-serif;
+    --body: 'Space Grotesk', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--body);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+
+  /* ===== NAV ===== */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(18,20,27,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:76px;
+  }
+  .logo{
+    font-family:var(--display); font-weight:800; font-size:19px;
+    letter-spacing:-0.02em;
+    display:flex; align-items:center; gap:10px;
+  }
+  .logo .mark{
+    width:11px; height:11px; background:var(--amber); border-radius:1px;
+    transform:rotate(45deg);
+  }
+  .navlinks{display:flex; gap:36px; font-size:14px; color:var(--paper-dim);}
+  .navlinks a{transition:color .2s;}
+  .navlinks a:hover{color:var(--amber);}
+  .nav-cta{
+    font-size:13px; font-weight:600; padding:10px 18px;
+    border:1px solid var(--paper); border-radius:2px;
+    transition:all .2s;
+  }
+  .nav-cta:hover{background:var(--paper); color:var(--ink);}
+  @media(max-width:860px){ .navlinks{display:none;} }
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;
+    padding:120px 0 90px;
+    overflow:hidden;
+    border-bottom:1px solid var(--line);
+  }
+  .hero-grid{
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse 90% 70% at 60% 20%, black, transparent);
+    opacity:.5;
+    pointer-events:none;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--mono); font-size:12px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--amber);
+    border:1px solid var(--amber-dim); padding:7px 14px; border-radius:100px;
+    margin-bottom:28px;
+  }
+  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--amber); animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.3;}}
+
+  .hero h1{
+    font-family:var(--display); font-weight:900;
+    font-size:clamp(40px, 6vw, 78px);
+    line-height:1.02; letter-spacing:-0.025em;
+    max-width:920px;
+    position:relative; z-index:1;
+  }
+  .hero h1 .accent{color:var(--amber); font-style:italic; font-weight:800;}
+  .hero-sub{
+    max-width:600px; margin-top:26px; font-size:18px; line-height:1.65;
+    color:var(--paper-dim);
+    position:relative; z-index:1;
+  }
+  .hero-actions{display:flex; gap:16px; margin-top:40px; flex-wrap:wrap; position:relative; z-index:1;}
+  .btn-primary{
+    background:var(--amber); color:var(--ink); font-weight:700; font-size:14px;
+    padding:16px 28px; border-radius:2px; display:inline-flex; align-items:center; gap:10px;
+    transition:transform .25s, box-shadow .25s;
+    will-change:transform;
+  }
+  .btn-primary:hover{ box-shadow:0 8px 30px rgba(230,162,60,0.35); }
+  .btn-ghost{
+    border:1px solid var(--line); font-weight:600; font-size:14px;
+    padding:16px 28px; border-radius:2px; color:var(--paper);
+    transition:border-color .2s, transform .25s;
+  }
+  .btn-ghost:hover{border-color:var(--paper);}
+
+  .stat-strip{
+    margin-top:80px; display:grid; grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--line); position:relative; z-index:1;
+  }
+  .stat-strip div{padding:24px 24px 0; border-left:1px solid var(--line);}
+  .stat-strip div:first-child{border-left:none; padding-left:0;}
+  .stat-num{font-family:var(--display); font-weight:800; font-size:clamp(22px,3vw,34px); color:var(--paper);}
+  .stat-label{font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--paper-dim); margin-top:6px;}
+  @media(max-width:760px){ .stat-strip{grid-template-columns:repeat(2,1fr); row-gap:24px;} .stat-strip div:nth-child(3){border-left:none;} }
+
+  /* ===== SECTION LABEL ===== */
+  .section{padding:110px 0;}
+  .section.tight{padding:80px 0;}
+  .label{
+    font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--teal); margin-bottom:18px; display:flex; align-items:center; gap:12px;
+  }
+  .label::before{content:''; width:28px; height:1px; background:var(--teal);}
+  .section h2{
+    font-family:var(--display); font-weight:800; font-size:clamp(28px,3.6vw,44px);
+    letter-spacing:-0.02em; max-width:720px; line-height:1.12;
+  }
+
+  /* ===== PHILOSOPHY ===== */
+  .philosophy{background:var(--panel); border-bottom:1px solid var(--line);}
+  .phil-grid{display:grid; grid-template-columns:0.9fr 1.1fr; gap:64px; align-items:start; margin-top:48px;}
+  .phil-quote{
+    font-family:var(--display); font-weight:600; font-size:clamp(22px,2.6vw,30px);
+    line-height:1.35; color:var(--paper);
+  }
+  .phil-quote em{color:var(--amber); font-style:normal;}
+  .phil-side{border-left:1px solid var(--line); padding-left:32px;}
+  .phil-side p{color:var(--paper-dim); font-size:15px; line-height:1.8; margin-bottom:18px;}
+  .avatar-block{
+    display:flex; align-items:center; gap:16px; margin-bottom:28px;
+  }
+  .avatar-circle{
+    width:64px; height:64px; border-radius:50%;
+    background:linear-gradient(135deg, var(--amber), var(--teal));
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--display); font-weight:900; font-size:22px; color:var(--ink);
+    flex-shrink:0;
+  }
+  .avatar-name{font-family:var(--display); font-weight:700; font-size:17px;}
+  .avatar-role{font-family:var(--mono); font-size:12px; color:var(--paper-dim); margin-top:3px;}
+  @media(max-width:860px){ .phil-grid{grid-template-columns:1fr; gap:36px;} .phil-side{border-left:none; padding-left:0; border-top:1px solid var(--line); padding-top:28px;} }
+
+  /* ===== LEARN CARDS ===== */
+  .learn-cards{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); margin-top:56px; border:1px solid var(--line);}
+  .learn-card{background:var(--ink); padding:38px 32px;}
+  .learn-card .idx{font-family:var(--mono); font-size:12px; color:var(--amber); margin-bottom:22px;}
+  .learn-card h3{font-family:var(--display); font-weight:700; font-size:19px; margin-bottom:14px; line-height:1.3;}
+  .learn-card p{color:var(--paper-dim); font-size:14.5px; line-height:1.7;}
+  @media(max-width:860px){ .learn-cards{grid-template-columns:1fr;} }
+
+  /* ===== TRACK RECORD ===== */
+  .track{background:var(--panel-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .track-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:40px; margin-top:56px;}
+  .track-item{padding:36px 30px; background:var(--panel); border:1px solid var(--line); position:relative;}
+  .track-item .big{font-family:var(--display); font-weight:900; font-size:44px; color:var(--amber); line-height:1;}
+  .track-item .cap{font-family:var(--mono); font-size:12px; letter-spacing:.06em; color:var(--paper-dim); margin-top:14px; line-height:1.6;}
+  @media(max-width:860px){ .track-grid{grid-template-columns:1fr;} }
+
+  /* ===== VIDEO TOPICS ===== */
+  .video-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:56px;}
+  .video-card{
+    background:var(--panel); border:1px solid var(--line); overflow:hidden;
+    transition:border-color .25s, transform .25s;
+  }
+  .video-card:hover{border-color:var(--amber-dim); transform:translateY(-4px);}
+  .video-thumb{
+    height:170px; position:relative; display:flex; align-items:center; justify-content:center;
+    font-family:var(--display); font-weight:900; font-size:30px; letter-spacing:-0.02em;
+    text-align:center; padding:16px;
+  }
+  .thumb-1{background:linear-gradient(155deg,#2a2f3d,#1a1d27); color:var(--paper);}
+  .thumb-2{background:linear-gradient(155deg,#8a2a1f,#3a120c); color:#F3EFE6;}
+  .thumb-3{background:linear-gradient(155deg,#1e2a28,#0f1513); color:var(--teal);}
+  .play-badge{
+    position:absolute; bottom:12px; right:12px; font-family:var(--mono); font-size:10px;
+    background:rgba(0,0,0,0.5); padding:4px 8px; border-radius:2px; letter-spacing:.05em;
+  }
+  .video-meta{padding:20px 22px;}
+  .video-meta .tag{font-family:var(--mono); font-size:11px; color:var(--teal); text-transform:uppercase; letter-spacing:.08em;}
+  .video-meta h4{font-family:var(--display); font-weight:700; font-size:16px; margin-top:8px; line-height:1.4;}
+  @media(max-width:860px){ .video-grid{grid-template-columns:1fr;} }
+
+  /* ===== CTA BANNER ===== */
+  .cta-banner{
+    background:var(--amber); color:var(--ink);
+    padding:90px 0; position:relative; overflow:hidden;
+  }
+  .cta-inner{display:flex; align-items:center; justify-content:space-between; gap:40px; flex-wrap:wrap; position:relative; z-index:1;}
+  .cta-banner h2{font-family:var(--display); font-weight:900; font-size:clamp(28px,4vw,44px); max-width:560px; line-height:1.1; letter-spacing:-0.02em;}
+  .cta-banner p{margin-top:14px; font-size:15px; max-width:480px; color:#3a2b0f;}
+  .btn-dark{
+    background:var(--ink); color:var(--paper); font-weight:700; font-size:14px;
+    padding:18px 32px; border-radius:2px; white-space:nowrap;
+    transition:transform .25s;
+  }
+  .btn-dark:hover{transform:translateY(-2px);}
+  .cta-diagonal{position:absolute; top:0; right:-10%; width:60%; height:100%; background:rgba(0,0,0,0.05); transform:skewX(-12deg); z-index:0;}
+
+  /* ===== FOOTER ===== */
+  footer{padding:60px 0 40px;}
+  .foot-top{display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:32px; padding-bottom:40px; border-bottom:1px solid var(--line);}
+  .foot-brand{font-family:var(--display); font-weight:800; font-size:22px;}
+  .foot-meta{font-family:var(--mono); font-size:12px; color:var(--paper-dim); margin-top:10px; line-height:1.8;}
+  .foot-links{display:flex; gap:32px; font-size:14px;}
+  .foot-links a{color:var(--paper-dim); transition:color .2s;}
+  .foot-links a:hover{color:var(--amber);}
+  .foot-bottom{display:flex; justify-content:space-between; padding-top:24px; font-family:var(--mono); font-size:11px; color:var(--paper-dim); flex-wrap:wrap; gap:10px;}
+
+  .magnet{ display:inline-block; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo"><span class="mark"></span>ADAM ERHART</div>
+    <div class="navlinks">
+      <a href="#philosophy">Philosophy</a>
+      <a href="#learn">What You'll Learn</a>
+      <a href="#track">Track Record</a>
+      <a href="#videos">Channel</a>
+    </div>
+    <a class="nav-cta magnet" href="https://adamerhart.co/43WuYQw" target="_blank" rel="noopener">Subscribe</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>ONE-PERSON AGENCY · ZERO EMPLOYEES</div>
+    <h1>Stop chasing clients.<br>Build a model where <span class="accent">they chase you.</span></h1>
+    <p class="hero-sub">Most marketing advice tells you what to do — post more, run more ads, follow up faster. This channel teaches why clients actually buy, built from three seven-figure agencies and 1,500+ small businesses.</p>
+    <div class="hero-actions">
+      <a class="btn-primary magnet" href="https://www.youtube.com/@Adamerhartvideo" target="_blank" rel="noopener">Watch the Channel →</a>
+      <a class="btn-ghost magnet" href="https://adamerhart.co/43WuYQw" target="_blank" rel="noopener">Get the Free Course</a>
+    </div>
+    <div class="stat-strip">
+      <div><div class="stat-num">704K</div><div class="stat-label">Subscribers</div></div>
+      <div><div class="stat-num">1,426</div><div class="stat-label">Videos Published</div></div>
+      <div><div class="stat-num">44.5M</div><div class="stat-label">Total Views</div></div>
+      <div><div class="stat-num">2015</div><div class="stat-label">Channel Founded</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section philosophy" id="philosophy">
+  <div class="wrap">
+    <div class="label">The Philosophy</div>
+    <h2>The problem isn't you. It's the model you're working with.</h2>
+    <div class="phil-grid">
+      <div class="phil-quote">
+        "If you've been doing everything right and still aren't getting clients, <em>let me show you the one that works.</em>"
+      </div>
+      <div class="phil-side">
+        <div class="avatar-block">
+          <div class="avatar-circle">
+    <img src="Screenshot (122).png" alt="Profile">
+</div>
+          <div>
+            <div class="avatar-name">Adam Erhart</div>
+            <div class="avatar-role">Founder, One-Person Agency Model</div>
+          </div>
+        </div>
+        <p>Three different seven-figure agencies built. Over 1,500 small businesses worked with directly. Today, all of it runs as a single-person operation — no team, no payroll, no overhead.</p>
+        <p>This channel exists to show, step by step, how that model works — and how to use AI and automation to deliver client results without hiring anyone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="learn">
+  <div class="wrap">
+    <div class="label">Curriculum</div>
+    <h2>What you'll actually walk away with</h2>
+    <div class="learn-cards">
+      <div class="learn-card">
+        <div class="idx">FIRST CLIENT</div>
+        <h3>Land your first — or next — client from zero</h3>
+        <p>No portfolio, no case studies, no network. A repeatable path to the first paying client, then the next ten.</p>
+      </div>
+      <div class="learn-card">
+        <div class="idx">SOLO TO $10K/MO</div>
+        <h3>Build a one-person agency, no team required</h3>
+        <p>The exact structure — offers, pricing, delivery — that lets a single person run what used to take a full agency staff.</p>
+      </div>
+      <div class="learn-card">
+        <div class="idx">AI & AUTOMATION</div>
+        <h3>Deliver everything yourself, faster</h3>
+        <p>Systems and AI workflows that let you fulfil client work solo, at agency quality, without burning every hour of your week.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section track" id="track">
+  <div class="wrap">
+    <div class="label">Track Record</div>
+    <h2>Built and sold the hard way — three times over</h2>
+    <div class="track-grid">
+      <div class="track-item">
+        <div class="big">03</div>
+        <div class="cap">SEVEN-FIGURE AGENCIES<br>BUILT FROM SCRATCH</div>
+      </div>
+      <div class="track-item">
+        <div class="big">1,500+</div>
+        <div class="cap">SMALL BUSINESSES<br>WORKED WITH DIRECTLY</div>
+      </div>
+      <div class="track-item">
+        <div class="big">00</div>
+        <div class="cap">EMPLOYEES ON PAYROLL<br>RUNNING IT TODAY</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="videos">
+  <div class="wrap">
+    <div class="label">From the Channel</div>
+    <h2>Recent uploads on YouTube</h2>
+    <div class="video-grid">
+      <div class="video-card">
+        <div class="video-thumb thumb-1">SETUP<div class="play-badge">▶ WATCH</div></div>
+        <div class="video-meta">
+          <div class="tag">Agency Systems</div>
+          <h4>The setup that gets your one-person agency client-ready</h4>
+        </div>
+      </div>
+      <div class="video-card">
+        <div class="video-thumb thumb-2">FAST<div class="play-badge">▶ WATCH</div></div>
+        <div class="video-meta">
+          <div class="tag">Client Acquisition</div>
+          <h4>The fastest path to a paying client this month</h4>
+        </div>
+      </div>
+      <div class="video-card">
+        <div class="video-thumb thumb-3">BUILD ONCE, SELL FOREVER<div class="play-badge">▶ WATCH</div></div>
+        <div class="video-meta">
+          <div class="tag">Offers & Delivery</div>
+          <h4>Build the offer once, sell it on repeat</h4>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-banner">
+  <div class="cta-diagonal"></div>
+  <div class="wrap cta-inner">
+    <div>
+      <h2>Get the free course + bonuses</h2>
+      <p>Everything in this channel, distilled into one starting point. No cost, no catch — just the model.</p>
+    </div>
+    <a class="btn-dark magnet" href="https://adamerhart.co/43WuYQw" target="_blank" rel="noopener">Start Here →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <div class="foot-brand">Adam Erhart</div>
+        <div class="foot-meta">
+          @Adamerhartvideo · United States<br>
+          Joined 28 Aug 2015 · 704K subscribers · 44,529,009 views
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="https://www.youtube.com/@Adamerhartvideo" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://adamerhart.co/43WuYQw" target="_blank" rel="noopener">Free Course</a>
+        <a href="#philosophy">Philosophy</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 ADAM ERHART. GET CLIENTS TO CHASE YOU.</span>
+      <span>BUILT FOR THE ONE-PERSON AGENCY MODEL</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Subtle magnetic pull effect on key interactive elements — echoes "clients chase you"
+  const magnets = document.querySelectorAll('.magnet');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if(!prefersReduced){
+    magnets.forEach(el=>{
+      el.addEventListener('mousemove', (e)=>{
+        const r = el.getBoundingClientRect();
+        const x = e.clientX - r.left - r.width/2;
+        const y = e.clientY - r.top - r.height/2;
+        el.style.transform = `translate(${x*0.18}px, ${y*0.35}px)`;
+      });
+      el.addEventListener('mouseleave', ()=>{
+        el.style.transform = 'translate(0,0)';
+        el.style.transition = 'transform .35s cubic-bezier(.2,.9,.3,1.4)';
+      });
+      el.addEventListener('mouseenter', ()=>{
+        el.style.transition = 'transform .05s linear';
+      });
+    });
+  }
+
+  // Reveal on scroll
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.style.opacity = 1;
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, {threshold:0.12});
+
+  document.querySelectorAll('.section, .hero-actions, .stat-strip').forEach(el=>{
+    if(!prefersReduced){
+      el.style.opacity = 0;
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity .7s ease, transform .7s ease';
+    }
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
